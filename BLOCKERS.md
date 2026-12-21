@@ -171,6 +171,15 @@ External runner provides:
 
 Any bugs in external runner are out of scope for this repo.
 
+### W6 maker_pilot does not unlock --execute
+`--maker-pilot` (or yaml `enabled: true`) is shadow-only. It skips TWAP taker entry. The live maker path always returns `live_maker_path_stubbed_until_rtds_and_creds_ready`. Clearing RTDS/CLOB blockers does not enable maker posts. `btc5m_ctl.sh` runs Python from the **external repo venv** (`$REPO/.venv/bin/python`) and cwd.
+
+### ctl / hot / docker traps
+- `btc5m_ctl.sh start` while a live pid is in `runtime/btc5m.pid` prints `already_running` and exits 0 (does not restart).
+- `btc5m_hot.sh` never passes `--execute`.
+- `btc5m_docker.sh up` only `sleep infinity`; one-shot commands need `run`.
+- `btc5m_latest_report.py --mark` no-ops with `NO_REPORT:running` while `os.kill(pid, 0)` succeeds.
+
 ---
 
 ## Quick Start for Dry-Run (No Blockers)

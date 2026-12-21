@@ -10,21 +10,23 @@
 - W1/W2/W5 win-more gates (fee-aware / delay buffer / depth-Kelly):
   - `scripts/btc_5m_winmore_gates.py`
 - Unified control entrypoint:
-  - `scripts/btc5m_ctl.sh` (`start|status|stop|report|logs`)
+  - `scripts/btc5m_ctl.sh` (`start|status|stop|report|logs`) — start no-ops if pid live; stop SIGTERM 10s then SIGKILL; Python from `$BTC5M_REPO/.venv`
 - Compatibility wrapper (deprecated path, forwards to canonical):
   - `scripts/run_btc_5m_threshold_test.py`
 - Chat/start helper:
-  - `scripts/btc5m_hot.sh`
-- Watch helper:
-  - `scripts/watch_btc_5m_threshold_and_enter.sh`
+  - `scripts/btc5m_hot.sh` — `ctl start --profile` only (no `--execute`)
+- Watch helper (**legacy, do not use**):
+  - `scripts/watch_btc_5m_threshold_and_enter.sh` — loops the deprecated threshold wrapper with `--execute` hardcoded; logs to `$BTC5M_REPO/runtime/`, not `./runtime`
 - PnL/report utility:
-  - `scripts/btc5m_report.py`
+  - `scripts/btc5m_report.py` (JSON tails only; does **not** parse `[MAKER_PILOT]` lines; globs `btc5m_one_trade*` / `btc5m_live_until_*` / `btc5m_*_*.log`)
 - Latest-run completion reporter:
-  - `scripts/btc5m_latest_report.py`
+  - `scripts/btc5m_latest_report.py` — `btc5m_*.log` newest mtime; `NO_REPORT:no_logs|already_reported|running|parse_error|no_json`
+- Settle log helper (wired from the canonical runner after a fill):
+  - `scripts/log_twap_settle.py`
 - W6 maker/post-only shadow helper:
   - `scripts/btc_5m_maker_pilot.py` (unit tests: `scripts/test_btc_5m_maker_pilot.py`)
 - Optional docker control:
-  - `scripts/btc5m_docker.sh`
+  - `scripts/btc5m_docker.sh` (`up|down|status|run <cmd…>`)
 
 ## External dependency boundary
 - Order placement/close engine is delegated to:
@@ -34,8 +36,10 @@
 
 ## Runtime artifacts
 - Primary runtime dir (skill-isolated):
-  - `skills/btc-5m-live/runtime`
+  - `./runtime` (resolved from this repo root; `btc5m_ctl.sh` uses `$SKILL_ROOT/runtime`)
 - BTC 5m run logs follow `btc5m_*` naming.
+- Kill switch file: `runtime/.kill` (see `runtime/.kill.example`). Stops the runner; does not flatten CLOB orders.
+- Process files: `runtime/btc5m.pid`, `runtime/btc5m.meta.json`, `runtime/latest.log` (symlink).
 
 ## Isolation guidance
 - Keep BTC 5m cron/checkers scoped to this skill naming (`btc5m-*`).
